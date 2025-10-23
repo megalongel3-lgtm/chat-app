@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatConnect - Communication App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .story-ring {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+        }
+        .message-bubble {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-indicator {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 h-full">
+    <div class="max-w-md mx-auto bg-white h-full shadow-xl">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                    <span class="text-purple-600 font-bold text-sm">CC</span>
+                </div>
+                <h1 class="text-lg font-semibold">ChatConnect</h1>
+            </div>
+            <div class="flex space-x-3">
+                <button class="p-2 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"/>
+                    </svg>
+                </button>
+                <button class="p-2 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-white border-b border-gray-200">
+            <div class="flex">
+                <button id="chatsTab" class="flex-1 py-3 px-4 text-center font-medium text-purple-600 border-b-2 border-purple-600 bg-purple-50">
+                    Chats
+                </button>
+                <button id="storiesTab" class="flex-1 py-3 px-4 text-center font-medium text-gray-500 hover:text-purple-600 transition-colors">
+                    Stories
+                </button>
+                <button id="callsTab" class="flex-1 py-3 px-4 text-center font-medium text-gray-500 hover:text-purple-600 transition-colors">
+                    Calls
+                </button>
+            </div>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="h-full overflow-hidden">
+            <!-- Chats View -->
+            <div id="chatsView" class="h-full">
+                <!-- Stories Section -->
+                <div class="p-4 border-b border-gray-100">
+                    <div class="flex space-x-4 overflow-x-auto pb-2">
+                        <div class="flex-shrink-0 text-center">
+                            <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-1 border-2 border-dashed border-gray-400">
+                                <svg class="w-6 h-6 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/>
+                                </svg>
+                            </div>
+                            <span class="text-xs text-gray-600">Your Story</span>
+                        </div>
+                        <div class="flex-shrink-0 text-center">
+                            <div class="story-ring w-16 h-16 rounded-full p-0.5 mb-1">
+                                <div class="w-full h-full bg-blue-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                    A
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-600">Alex</span>
+                        </div>
+                        <div class="flex-shrink-0 text-center">
+                            <div class="story-ring w-16 h-16 rounded-full p-0.5 mb-1">
+                                <div class="w-full h-full bg-green-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                    S
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-600">Sarah</span>
+                        </div>
+                        <div class="flex-shrink-0 text-center">
+                            <div class="story-ring w-16 h-16 rounded-full p-0.5 mb-1">
+                                <div class="w-full h-full bg-red-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                    M
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-600">Mike</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat List -->
+                <div class="overflow-y-auto" style="height: calc(100% - 140px);">
+                    <div id="chatList">
+                        <div class="chat-item p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer flex items-center space-x-3" data-chat="alex">
+                            <div class="w-12 h-12 bg-blue-400 rounded-full flex items-center justify-center text-white font-semibold relative">
+                                A
+                                <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="font-semibold text-gray-900 truncate">Alex Johnson</h3>
+                                    <span class="text-xs text-gray-500">2m</span>
+                                </div>
+                                <p class="text-sm text-gray-600 truncate">Hey! How's your day going? 😊</p>
+                            </div>
+                            <div class="w-5 h-5 bg-purple-600 rounded-full flex items-center justify-center">
+                                <span class="text-xs text-white font-bold">2</span>
+                            </div>
+                        </div>
+
+                        <div class="chat-item p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer flex items-center space-x-3" data-chat="sarah">
+                            <div class="w-12 h-12 bg-green-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                S
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="font-semibold text-gray-900 truncate">Sarah Wilson</h3>
+                                    <span class="text-xs text-gray-500">1h</span>
+                                </div>
+                                <p class="text-sm text-gray-600 truncate">Thanks for the help earlier!</p>
+                            </div>
+                        </div>
+
+                        <div class="chat-item p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer flex items-center space-x-3" data-chat="mike">
+                            <div class="w-12 h-12 bg-red-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                M
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="font-semibold text-gray-900 truncate">Mike Chen</h3>
+                                    <span class="text-xs text-gray-500">3h</span>
+                                </div>
+                                <p class="text-sm text-gray-600 truncate">Let's meet up this weekend</p>
+                            </div>
+                        </div>
+
+                        <div class="chat-item p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer flex items-center space-x-3" data-chat="team">
+                            <div class="w-12 h-12 bg-purple-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                T
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="font-semibold text-gray-900 truncate">Team Group</h3>
+                                    <span class="text-xs text-gray-500">5h</span>
+                                </div>
+                                <p class="text-sm text-gray-600 truncate">Mike: Great work everyone! 👏</p>
+                            </div>
+                            <div class="w-5 h-5 bg-purple-600 rounded-full flex items-center justify-center">
+                                <span class="text-xs text-white font-bold">5</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stories View -->
+            <div id="storiesView" class="h-full hidden">
+                <div class="p-4">
+                    <h2 class="text-lg font-semibold mb-4">Stories</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <div class="story-ring w-12 h-12 rounded-full p-0.5">
+                                <div class="w-full h-full bg-blue-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                    A
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">Alex Johnson</h3>
+                                <p class="text-sm text-gray-600">2 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                            <div class="story-ring w-12 h-12 rounded-full p-0.5">
+                                <div class="w-full h-full bg-green-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                    S
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">Sarah Wilson</h3>
+                                <p class="text-sm text-gray-600">4 hours ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calls View -->
+            <div id="callsView" class="h-full hidden">
+                <div class="p-4">
+                    <h2 class="text-lg font-semibold mb-4">Recent Calls</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg">
+                            <div class="w-12 h-12 bg-blue-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                A
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold">Alex Johnson</h3>
+                                <div class="flex items-center space-x-1">
+                                    <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                                    </svg>
+                                    <span class="text-sm text-gray-600">Incoming • 2:34</span>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-500">10m ago</span>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg">
+                            <div class="w-12 h-12 bg-green-400 rounded-full flex items-center justify-center text-white font-semibold">
+                                S
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold">Sarah Wilson</h3>
+                                <div class="flex items-center space-x-1">
+                                    <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                                    </svg>
+                                    <span class="text-sm text-gray-600">Missed</span>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-500">1h ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Window -->
+            <div id="chatWindow" class="h-full hidden flex flex-col">
+                <!-- Chat Header -->
+                <div class="bg-white border-b border-gray-200 p-4 flex items-center space-x-3">
+                    <button id="backBtn" class="p-1 hover:bg-gray-100 rounded-full">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"/>
+                        </svg>
+                    </button>
+                    <div id="chatAvatar" class="w-10 h-10 bg-blue-400 rounded-full flex items-center justify-center text-white font-semibold">
+                        A
+                    </div>
+                    <div class="flex-1">
+                        <h3 id="chatName" class="font-semibold">Alex Johnson</h3>
+                        <p id="chatStatus" class="text-sm text-green-500">Online</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="p-2 hover:bg-gray-100 rounded-full">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                            </svg>
+                        </button>
+                        <button class="p-2 hover:bg-gray-100 rounded-full">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M7 4V2a1 1 0 011-1h4a1 1 0 011 1v2h4a1 1 0 110 2h-1v10a2 2 0 01-2 2H6a2 2 0 01-2-2V6H3a1 1 0 110-2h4zM9 6v8a1 1 0 102 0V6a1 1 0 10-2 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div id="messagesArea" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                    <div class="flex justify-start">
+                        <div class="message-bubble bg-white p-3 rounded-lg max-w-xs shadow-sm">
+                            <p class="text-sm">Hey! How's your day going? 😊</p>
+                            <span class="text-xs text-gray-500 mt-1 block">2:30 PM</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <div class="message-bubble bg-purple-600 text-white p-3 rounded-lg max-w-xs">
+                            <p class="text-sm">Pretty good! Just working on some projects. How about you?</p>
+                            <span class="text-xs text-purple-200 mt-1 block">2:32 PM</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-start">
+                        <div class="message-bubble bg-white p-3 rounded-lg max-w-xs shadow-sm">
+                            <p class="text-sm">Same here! Want to grab coffee later?</p>
+                            <span class="text-xs text-gray-500 mt-1 block">2:35 PM</span>
+                        </div>
+                    </div>
+                    <div id="typingIndicator" class="flex justify-start hidden">
+                        <div class="bg-white p-3 rounded-lg shadow-sm">
+                            <div class="flex space-x-1">
+                                <div class="w-2 h-2 bg-gray-400 rounded-full typing-indicator"></div>
+                                <div class="w-2 h-2 bg-gray-400 rounded-full typing-indicator" style="animation-delay: 0.2s;"></div>
+                                <div class="w-2 h-2 bg-gray-400 rounded-full typing-indicator" style="animation-delay: 0.4s;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <div class="bg-white border-t border-gray-200 p-4">
+                    <form id="messageForm" class="flex items-center space-x-3">
+                        <button type="button" class="p-2 text-gray-500 hover:text-purple-600">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/>
+                            </svg>
+                        </button>
+                        <input 
+                            type="text" 
+                            id="messageInput" 
+                            placeholder="Type a message..." 
+                            class="flex-1 p-2 border border-gray-300 rounded-full focus:outline-none focus:border-purple-500"
+                        >
+                        <button type="submit" class="p-2 bg-purple-600 text-white rounded-full hover:bg-purple-700 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button id="newChatBtn" class="fixed bottom-6 right-6 w-14 h-14 bg-purple-600 text-white rounded-full shadow-lg hover:bg-purple-700 transition-colors flex items-center justify-center">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z"/>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        // Tab switching
+        const tabs = ['chats', 'stories', 'calls'];
+        const views = ['chatsView', 'storiesView', 'callsView'];
+        
+        tabs.forEach((tab, index) => {
+            document.getElementById(tab + 'Tab').addEventListener('click', () => {
+                // Update tab styles
+                tabs.forEach((t, i) => {
+                    const tabEl = document.getElementById(t + 'Tab');
+                    const viewEl = document.getElementById(views[i]);
+                    
+                    if (i === index) {
+                        tabEl.className = 'flex-1 py-3 px-4 text-center font-medium text-purple-600 border-b-2 border-purple-600 bg-purple-50';
+                        viewEl.classList.remove('hidden');
+                    } else {
+                        tabEl.className = 'flex-1 py-3 px-4 text-center font-medium text-gray-500 hover:text-purple-600 transition-colors';
+                        viewEl.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // Chat functionality
+        const chatItems = document.querySelectorAll('.chat-item');
+        const chatWindow = document.getElementById('chatWindow');
+        const chatsView = document.getElementById('chatsView');
+        const backBtn = document.getElementById('backBtn');
+        const messageForm = document.getElementById('messageForm');
+        const messageInput = document.getElementById('messageInput');
+        const messagesArea = document.getElementById('messagesArea');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        const chatData = {
+            alex: {
+                name: 'Alex Johnson',
+                avatar: 'A',
+                color: 'bg-blue-400',
+                status: 'Online'
+            },
+            sarah: {
+                name: 'Sarah Wilson',
+                avatar: 'S',
+                color: 'bg-green-400',
+                status: 'Last seen 1h ago'
+            },
+            mike: {
+                name: 'Mike Chen',
+                avatar: 'M',
+                color: 'bg-red-400',
+                status: 'Last seen 2h ago'
+            },
+            team: {
+                name: 'Team Group',
+                avatar: 'T',
+                color: 'bg-purple-400',
+                status: '5 members'
+            }
+        };
+
+        let currentChat = null;
+
+        chatItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const chatId = item.dataset.chat;
+                currentChat = chatId;
+                const chat = chatData[chatId];
+                
+                // Update chat window header
+                document.getElementById('chatName').textContent = chat.name;
+                document.getElementById('chatStatus').textContent = chat.status;
+                document.getElementById('chatAvatar').textContent = chat.avatar;
+                document.getElementById('chatAvatar').className = `w-10 h-10 ${chat.color} rounded-full flex items-center justify-center text-white font-semibold`;
+                
+                // Show chat window
+                chatsView.classList.add('hidden');
+                chatWindow.classList.remove('hidden');
+            });
+        });
+
+        backBtn.addEventListener('click', () => {
+            chatWindow.classList.add('hidden');
+            chatsView.classList.remove('hidden');
+        });
+
+        // Message sending
+        messageForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex justify-end';
+            messageDiv.innerHTML = `
+                <div class="message-bubble bg-purple-600 text-white p-3 rounded-lg max-w-xs">
+                    <p class="text-sm">${message}</p>
+                    <span class="text-xs text-purple-200 mt-1 block">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                </div>
+            `;
+            messagesArea.insertBefore(messageDiv, typingIndicator);
+            messageInput.value = '';
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+
+            // Show typing indicator
+            typingIndicator.classList.remove('hidden');
+            
+            // Simulate response
+            setTimeout(() => {
+                typingIndicator.classList.add('hidden');
+                const responses = [
+                    "That sounds great! 👍",
+                    "I agree with you",
+                    "Let me think about it",
+                    "Sure, no problem!",
+                    "Thanks for letting me know",
+                    "Absolutely! 😊"
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                
+                const responseDiv = document.createElement('div');
+                responseDiv.className = 'flex justify-start';
+                responseDiv.innerHTML = `
+                    <div class="message-bubble bg-white p-3 rounded-lg max-w-xs shadow-sm">
+                        <p class="text-sm">${randomResponse}</p>
+                        <span class="text-xs text-gray-500 mt-1 block">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                    </div>
+                `;
+                messagesArea.appendChild(responseDiv);
+                messagesArea.scrollTop = messagesArea.scrollHeight;
+            }, 1500);
+        });
+
+        // New chat button
+        document.getElementById('newChatBtn').addEventListener('click', () => {
+            const name = prompt('Enter contact name:');
+            if (name) {
+                const chatList = document.getElementById('chatList');
+                const newChatDiv = document.createElement('div');
+                const initial = name.charAt(0).toUpperCase();
+                const colors = ['bg-blue-400', 'bg-green-400', 'bg-red-400', 'bg-purple-400', 'bg-yellow-400', 'bg-pink-400'];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                newChatDiv.className = 'chat-item p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer flex items-center space-x-3';
+                newChatDiv.innerHTML = `
+                    <div class="w-12 h-12 ${randomColor} rounded-full flex items-center justify-center text-white font-semibold">
+                        ${initial}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-semibold text-gray-900 truncate">${name}</h3>
+                            <span class="text-xs text-gray-500">now</span>
+                        </div>
+                        <p class="text-sm text-gray-600 truncate">Say hello! 👋</p>
+                    </div>
+                `;
+                
+                chatList.insertBefore(newChatDiv, chatList.firstChild);
+                
+                // Add click functionality to new chat
+                newChatDiv.addEventListener('click', () => {
+                    document.getElementById('chatName').textContent = name;
+                    document.getElementById('chatStatus').textContent = 'Online';
+                    document.getElementById('chatAvatar').textContent = initial;
+                    document.getElementById('chatAvatar').className = `w-10 h-10 ${randomColor} rounded-full flex items-center justify-center text-white font-semibold`;
+                    
+                    chatsView.classList.add('hidden');
+                    chatWindow.classList.remove('hidden');
+                });
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'992f979ff4538a6b',t:'MTc2MTIwNTI4OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
